@@ -1,0 +1,28 @@
+{
+  "domain": "growbud",
+  "name": "Growbud",
+  "bluetooth": [
+    {
+      "manufacturer_id": 3203
+    }
+  ],
+  "codeowners": [
+    "@growbud-io"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "bluetooth_adapters",
+    "modbus"
+  ],
+  "documentation": "https://github.com/growbud-io/homeassistant-growbud",
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/growbud-io/homeassistant-growbud/issues",
+  "loggers": [
+    "custom_components.growbud"
+  ],
+  "requirements": [
+    "growbud-ha-core==5.5.2"
+  ],
+  "version": "1.0.0"
+}

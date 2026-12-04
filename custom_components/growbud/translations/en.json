@@ -1,0 +1,475 @@
+{
+  "title": "Growbud",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add a Growbud device",
+        "description": "Choose the device to add. A Controller is a Modbus RTU server: use TCP for a converting Ethernet gateway, RTU-over-TCP for a transparent serial tunnel, or serial for a USB RS-485 adapter. A Dro or Vero sensor is heard over Bluetooth.",
+        "menu_options": {
+          "tcp": "Modbus TCP",
+          "rtuovertcp": "RTU over TCP",
+          "serial": "USB / serial RS-485",
+          "ble_sensor": "Dro or Vero sensor (Bluetooth)"
+        }
+      },
+      "tcp": {
+        "title": "Modbus TCP",
+        "description": "Converting RS-485 to Modbus TCP gateway. Default unit 1, port 502.",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "unit_id": "Unit ID"
+        },
+        "data_description": {
+          "host": "IP address or hostname of the Ethernet gateway.",
+          "port": "TCP port. 502 is the Modbus default.",
+          "unit_id": "Controller slave address. Factory default is 1."
+        }
+      },
+      "rtuovertcp": {
+        "title": "RTU over TCP",
+        "description": "Transparent TCP tunnel that carries Modbus RTU frames. Default unit 1, port 502.",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "unit_id": "Unit ID"
+        }
+      },
+      "serial": {
+        "title": "USB / serial RS-485",
+        "description": "Direct USB RS-485 adapter. Factory line is 9600 8N1, unit 1. Pick the adapter in the port list; this integration does not claim every USB-serial chip.",
+        "data": {
+          "device": "Serial port",
+          "baudrate": "Baud rate",
+          "bytesize": "Data bits",
+          "parity": "Parity",
+          "stopbits": "Stop bits",
+          "unit_id": "Unit ID"
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure Growbud Controller",
+        "description": "Update the connection. The factory serial must stay the same. Turn outputs off first. {reset_note}"
+      },
+      "confirm": {
+        "title": "Add this sensor",
+        "description": "{model} {serial}, firmware {firmware}. Home Assistant will listen to its broadcasts. Nothing is paired and the sensor is never connected to."
+      },
+      "ble_sensor": {
+        "title": "Choose a sensor",
+        "data": {
+          "address": "Sensor"
+        },
+        "data_description": {
+          "address": "Growbud sensors that are broadcasting in range."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not reach the Controller. {error}",
+      "not_growbud_controller": "That Modbus unit is not a Growbud Controller.",
+      "legacy_firmware": "This Controller firmware is too old for this integration. Update the Controller.",
+      "blank_identity": "This Controller has no factory serial. Factory identity must be programmed first.",
+      "outputs_active": "Turn all outputs off before changing the connection.",
+      "unknown": "Unexpected error. {error}"
+    },
+    "abort": {
+      "already_configured": "This device is already added.",
+      "wrong_device": "That connection is a different Controller. The original entry was left unchanged.",
+      "reconfigure_successful": "Reconfiguration was successful.",
+      "no_devices_found": "No Growbud sensor is broadcasting in range. Move Home Assistant closer, or check that the sensor is awake.",
+      "not_supported": "This is a Growbud device but not a Dro or Vero sensor."
+    },
+    "flow_title": "{name}"
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Growbud Controller options",
+        "menu_options": {
+          "poll": "Polling",
+          "add_sensor": "Add remote Modbus sensor",
+          "remove_map": "Remove remote Modbus mapping",
+          "link_sensor": "Link a sensor",
+          "unlink_sensor": "Unlink a sensor",
+          "add_library_device": "Add a device from the catalogue"
+        }
+      },
+      "poll": {
+        "title": "Growbud Controller options",
+        "data": {
+          "scan_interval": "Poll interval (seconds)",
+          "stale_seconds": "Linked sensor sample stale after (seconds)"
+        }
+      },
+      "add_sensor": {
+        "title": "Add remote Modbus sensor",
+        "data": {
+          "name": "Name",
+          "slave": "Slave address",
+          "address": "Register",
+          "input_type": "Table",
+          "data_type": "Data type",
+          "word_order": "Word order",
+          "scale": "Scale",
+          "precision": "Precision"
+        }
+      },
+      "remove_map": {
+        "title": "Remove remote Modbus mapping",
+        "data": {
+          "id": "Mapping"
+        }
+      },
+      "link_sensor": {
+        "title": "Link a sensor",
+        "description": "Type the 8-digit serial printed on the sensor, for example E2001234. A Dro serial starts E2. A Vero serial starts E3.\n\nThe Controller keeps a slot for that sensor immediately. It learns the sensor's radio address the next time the sensor transmits, so the readings stay empty until then.",
+        "data": {
+          "sensor_serial": "Sensor serial"
+        },
+        "data_description": {
+          "sensor_serial": "Eight hex digits from the sensor label."
+        }
+      },
+      "unlink_sensor": {
+        "title": "Unlink a sensor",
+        "description": "Choose the sensor to remove from this Controller. A sensor that is waiting for its first advertisement can be removed here too.",
+        "data": {
+          "sensor_serial": "Sensor"
+        }
+      },
+      "add_library_device": {
+        "title": "Add a device from the catalogue",
+        "description": "Pick the sensor you are wiring in. Home Assistant polls it directly, so it must be set to the same baud, parity and stop bits as the rest of the bus.",
+        "data": {
+          "device": "Sensor"
+        }
+      },
+      "library_entries": {
+        "title": "Address and readings",
+        "description": "{device}\n\n{address_note}\n\n{notes}\n\nThe selected readings become sensors. A multiparameter instrument answers for every parameter its product line supports, so one whose sensor is not fitted returns a fixed sentinel rather than an error — leave those unselected.\n\nRegister map source: {source}",
+        "data": {
+          "slave": "Slave address",
+          "entries": "Readings"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not reach the Controller. {error}",
+      "blank_serial": "Controller serial is blank.",
+      "outputs_active": "Turn all outputs off first.",
+      "invalid_mapping": "That remote Modbus mapping is not valid.",
+      "unknown": "Unexpected error.",
+      "bad_sensor_serial": "That is not a Dro or Vero serial. Use the 8 hex digits from the label, starting E2 or E3.",
+      "link_refused": "The Controller refused the change: {error}"
+    },
+    "abort": {
+      "wrong_device": "That connection is a different Controller. The original entry was left unchanged.",
+      "sensor_linked": "Linked {serial}. The sensor appears once it next transmits.",
+      "sensor_unlinked": "Unlinked {serial}.",
+      "no_linked_sensors": "This Controller has no linked sensors.",
+      "library_unavailable": "The device catalogue could not be read. Reinstall the integration."
+    },
+    "progress": {}
+  },
+  "entity": {
+    "sensor": {
+      "vbus": {
+        "name": "Bus voltage"
+      },
+      "board_temperature": {
+        "name": "Board temperature"
+      },
+      "firmware_version": {
+        "name": "Firmware version"
+      },
+      "protocol_version": {
+        "name": "Protocol version"
+      },
+      "mode_configured": {
+        "name": "Configured rail"
+      },
+      "mode_detected": {
+        "name": "Detected rail"
+      },
+      "device_fault": {
+        "name": "Device fault"
+      },
+      "input_mv": {
+        "name": "Primary input"
+      },
+      "input_pulses": {
+        "name": "Primary pulse count"
+      },
+      "comms_timeout": {
+        "name": "Comms-loss timeout"
+      },
+      "clock_epoch": {
+        "name": "Clock"
+      },
+      "schedules_stored": {
+        "name": "Schedules stored"
+      },
+      "remote_map": {
+        "name": "Remote Modbus"
+      },
+      "channel_state": {
+        "name": "State"
+      },
+      "channel_fault": {
+        "name": "Fault"
+      },
+      "channel_level": {
+        "name": "Level"
+      },
+      "channel_current": {
+        "name": "Current"
+      },
+      "channel_input_mv": {
+        "name": "Input"
+      },
+      "channel_pulses": {
+        "name": "Pulse count"
+      },
+      "channel_hold_owner": {
+        "name": "Irrigation owner",
+        "state": {
+          "none": "None",
+          "hold_armed": "Hold armed",
+          "hold_running": "Hold running"
+        }
+      },
+      "dro_vwc": {
+        "name": "VWC"
+      },
+      "outlet_voltage": {
+        "name": "Voltage"
+      },
+      "outlet_current": {
+        "name": "Current"
+      },
+      "outlet_power": {
+        "name": "Power"
+      },
+      "outlet_energy": {
+        "name": "Energy"
+      },
+      "link_result": {
+        "name": "Sensor link result",
+        "state": {
+          "idle": "Idle",
+          "linked": "Linked",
+          "unlinked": "Unlinked",
+          "already_linked": "Already linked",
+          "no_free_slots": "No free slots",
+          "not_found": "Not found",
+          "no_radio": "No radio"
+        }
+      },
+      "link_pending": {
+        "name": "Sensor links awaiting advertisement"
+      },
+      "dro_air_temperature": {
+        "name": "Air temperature"
+      },
+      "dro_humidity": {
+        "name": "Humidity"
+      },
+      "dro_vpd": {
+        "name": "VPD"
+      },
+      "dro_pore_ec": {
+        "name": "Pore EC"
+      },
+      "dro_bulk_ec": {
+        "name": "Bulk EC"
+      },
+      "dro_battery_voltage": {
+        "name": "Battery voltage"
+      },
+      "air_temperature": {
+        "name": "Air temperature"
+      },
+      "humidity": {
+        "name": "Humidity"
+      },
+      "vpd": {
+        "name": "VPD"
+      },
+      "vwc": {
+        "name": "VWC"
+      },
+      "pore_ec": {
+        "name": "Pore EC"
+      },
+      "bulk_ec": {
+        "name": "Bulk EC"
+      },
+      "battery_voltage": {
+        "name": "Battery voltage"
+      },
+      "rssi": {
+        "name": "Signal strength"
+      },
+      "grow_medium": {
+        "name": "Grow medium",
+        "state": {
+          "promix": "Promix",
+          "coco": "Coco",
+          "rockwool": "Rockwool",
+          "mineral": "Mineral",
+          "unconfigured": "Not set"
+        }
+      },
+      "calibration": {
+        "name": "Calibration",
+        "state": {
+          "loaded": "Loaded",
+          "not_loaded": "Not loaded"
+        }
+      },
+      "cal_generation": {
+        "name": "Calibration version"
+      }
+    },
+    "binary_sensor": {
+      "leak": {
+        "name": "Leak"
+      },
+      "leak_1": {
+        "name": "Leak 1"
+      },
+      "leak_2": {
+        "name": "Leak 2"
+      },
+      "comms_loss": {
+        "name": "Comms loss"
+      },
+      "clock_valid": {
+        "name": "Clock set"
+      },
+      "schedule_active": {
+        "name": "Schedule active"
+      },
+      "device_fault_present": {
+        "name": "Fault"
+      },
+      "dc_ack": {
+        "name": "DC drive acknowledged"
+      },
+      "input_valid": {
+        "name": "Input valid"
+      }
+    },
+    "switch": {
+      "output": {
+        "name": "Output"
+      },
+      "outlet": {
+        "name": "Outlet"
+      },
+      "sensor_vwc_early_read": {
+        "name": "Early VWC refresh"
+      },
+      "dc_continuous": {
+        "name": "Continuous DC output"
+      }
+    },
+    "valve": {
+      "valve": {
+        "name": "Valve"
+      }
+    },
+    "light": {
+      "light": {
+        "name": "Light"
+      }
+    },
+    "fan": {
+      "fan": {
+        "name": "Fan"
+      }
+    },
+    "number": {
+      "comms_timeout": {
+        "name": "Comms-loss timeout"
+      },
+      "level": {
+        "name": "Level"
+      },
+      "stroke": {
+        "name": "Latch stroke"
+      },
+      "sensor_read_period": {
+        "name": "Sensor read period"
+      }
+    },
+    "select": {
+      "equipment": {
+        "name": "Equipment",
+        "state": {
+          "0": "Unconfigured",
+          "1": "DC pulse valve",
+          "2": "Solenoid valve",
+          "2_dc_ack": "Solenoid valve (I confirm continuous drive is safe; latching coils can burn)",
+          "3": "Relay",
+          "3_dc_ack": "Relay (I confirm continuous drive is safe; latching coils can burn)",
+          "4": "Pump",
+          "4_dc_ack": "Pump (I confirm continuous drive is safe; latching coils can burn)",
+          "5": "Fan",
+          "5_dc_ack": "Fan (I confirm continuous drive is safe; latching coils can burn)",
+          "6": "Light",
+          "6_dc_ack": "Light (I confirm continuous drive is safe; latching coils can burn)"
+        }
+      },
+      "input_kind": {
+        "name": "Input kind",
+        "state": {
+          "none": "None",
+          "0": "Voltage",
+          "1": "4-20 mA",
+          "2": "Pulse"
+        }
+      },
+      "grow_medium": {
+        "name": "Grow medium",
+        "state": {
+          "not_set": "Not set",
+          "promix": "Promix",
+          "coco": "Coco",
+          "rockwool": "Rockwool"
+        }
+      },
+      "grow_medium_select": {
+        "name": "Grow medium",
+        "state": {
+          "promix": "Promix",
+          "coco": "Coco",
+          "rockwool": "Rockwool"
+        }
+      }
+    },
+    "button": {
+      "set_clock": {
+        "name": "Set clock from Home Assistant"
+      },
+      "pulse_open": {
+        "name": "Pulse open"
+      },
+      "pulse_close": {
+        "name": "Pulse close"
+      },
+      "identify": {
+        "name": "Identify"
+      },
+      "unlink_sensor": {
+        "name": "Unlink from Controller"
+      }
+    },
+    "text": {
+      "link_sensor": {
+        "name": "Link sensor by serial"
+      }
+    }
+  }
+}

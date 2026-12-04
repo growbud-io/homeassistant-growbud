@@ -1,0 +1,8 @@
+from __future__ import annotations
+from typing import Final
+from growbud_ha_core.dro import CAL_GENERATION_UNREPORTED, CHAR_LIVE_ENV_CONTROL, COMPANY_ID, GENERATION_SERVICE_UUID, GROW_MEDIA, MODEL_DRO, MODEL_VERO, SELECT_MEDIUM_IDS, SERVICE_LIVE_ENV, SUPPORTED_SERIAL_PREFIXES
+from ..const import DOMAIN
+MANUFACTURER: Final = 'Growbud'
+CONF_SERIAL: Final = 'serial'
+STALE_AFTER_SECONDS: Final = 600
+SELECT_CONFIRM_TIMEOUT: Final = 45
